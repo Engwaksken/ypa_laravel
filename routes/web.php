@@ -189,6 +189,8 @@ Route::middleware(['auth', 'user.status'])->group(function () {
     Route::post('/harvests/{harvest}/approve', [HarvestController::class, 'approve'])->name('harvests.approve')->middleware(['permission:harvest_requests_approve', 'throttle:30,1']);
     Route::post('/harvests/{harvest}/reject', [HarvestController::class, 'reject'])->name('harvests.reject')->middleware(['permission:harvest_requests_reject', 'throttle:30,1']);
     Route::post('/harvests/{harvest}/pay', [HarvestController::class, 'pay'])->name('harvests.pay')->middleware(['permission:harvest_requests_pay', 'throttle:30,1']);
+    Route::get('/harvests/contracts/{contract}/availability', [HarvestController::class, 'contractAvailability'])
+        ->name('harvests.contract-availability')->middleware('permission:harvest_manage');
     Route::resource('harvests', HarvestController::class)->except(['edit', 'update']);
 
     // Payments (contract payment ledger / creation).

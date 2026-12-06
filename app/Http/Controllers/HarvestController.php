@@ -11,6 +11,7 @@ use App\Models\PaymentMethod;
 use App\Models\PaymentTransaction;
 use App\Models\PaymentTransactionType;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
@@ -89,6 +90,20 @@ class HarvestController extends Controller
         $paymentMethods = PaymentMethod::query()->whereIn('status', ['active', '1'])->orderBy('sort_order')->orderBy('method_name')->get();
 
         return view('harvests.show', compact('harvest', 'paymentMethods'));
+    }
+
+    public function contractAvailability(Contract $contract): JsonResponse
+    {
+        $items = $contract->items()->get();
+
+        return response()->json([
+            'contract_id' => $contract->id,
+            'items_count' => $items->count(),
+            'amount' => round((float) $items->sum(fn ($item) => $item->balance_amount ?? $item->projected_harvest_balance ?? $item->harvest_amount ?? 0), 2),
+            'quantity' => round((float) $items->sum(fn ($item) => $item->balance_quantity ?? $item->harvest_quantity ?? $item->quantity ?? 0), 2),
+            'goats' => round((float) $items->sum(fn ($item) => $item->remaining_goats ?? $item->total_goats ?? $item->goats_purchased ?? 0), 2),
+            'currency' => 'UGX',
+        ]);
     }
 
     public function destroy(Harvest $harvest): RedirectResponse

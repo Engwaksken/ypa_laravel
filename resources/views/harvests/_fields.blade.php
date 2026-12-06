@@ -2,7 +2,7 @@
 @php($contractItem = $contractItem ?? null)
 <div class="row g-3">
     @if($contractItem)
-        <input type="hidden" name="contract_id" value="{{ $contractItem->contract_id }}">
+        <input type="hidden" name="contract_id" value="{{ $contractItem->contract_id }}" id="harvestContractId" data-contract-id="{{ $contractItem->contract_id }}">
         <input type="hidden" name="contract_item_id" value="{{ $contractItem->id }}">
     @else
         <div class="col-md-12">
@@ -17,6 +17,12 @@
             </select>
         </div>
     @endif
+
+    <div class="col-12">
+        <div id="harvestAvailability" class="alert alert-light border py-2 mb-0" role="status" aria-live="polite">
+            Select a contract and harvest type to view the available balance.
+        </div>
+    </div>
 
     <div class="col-md-4">
         <label class="form-label" for="harvestType">Harvest Type <span class="text-danger">*</span></label>
@@ -64,3 +70,59 @@
         <textarea name="notes" id="harvestNotes" rows="3" class="form-control">{{ old('notes') }}</textarea>
     </div>
 </div>
+
+@push('scripts')
+<script>
+(function () {
+    const contractField = document.getElementById('harvestContract');
+    const itemIdField = document.querySelector('[name="contract_item_id"]');
+    const typeField = document.getElementById('harvestType');
+    const amountField = document.getElementById('harvestAmount');
+    const quantityField = document.getElementById('harvestQuantity');
+    const goatsField = document.getElementById('harvestGoats');
+    const output = document.getElementById('harvestAvailability');
+    if (!output || !typeField) return;
+
+    const values = { amount: 0, quantity: 0, goats: 0 };
+    const money = value => 'UGX ' + Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function renderAvailability() {
+        const type = typeField.value;
+        let label, available, input;
+        if (type === 'Bags') { label = 'Available quantity'; available = values.quantity; input = quantityField; }
+        else if (type === 'Goats') { label = 'Available goats'; available = values.goats; input = goatsField; }
+        else { label = 'Available amount'; available = values.amount; input = amountField; }
+        [amountField, quantityField, goatsField].forEach(field => { if (field) field.removeAttribute('max'); });
+        if (input && available > 0) input.max = available;
+        const formatted = type === 'Bags' || type === 'Goats'
+            ? Number(available || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })
+            : money(available);
+        output.innerHTML = '<strong>' + label + ':</strong> ' + formatted + (values.items_count ? ' <span class="text-muted">across ' + values.items_count + ' contract item(s)</span>' : ' <span class="text-muted">No item balances found for this contract</span>');
+    }
+    async function loadAvailability() {
+        const contractId = contractField?.value || itemIdField?.dataset.contractId;
+        if (!contractId) {
+            values.amount = values.quantity = values.goats = values.items_count = 0;
+            renderAvailability();
+            return;
+        }
+        output.textContent = 'Loading available contract balance...';
+        const url = '{{ route('harvests.contract-availability', ['contract' => '__CONTRACT__']) }}'.replace('__CONTRACT__', encodeURIComponent(contractId));
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error('Could not load this contract balance.');
+            const data = await response.json();
+            values.amount = Number(data.amount || 0);
+            values.quantity = Number(data.quantity || 0);
+            values.goats = Number(data.goats || 0);
+            values.items_count = Number(data.items_count || 0);
+            renderAvailability();
+        } catch (error) {
+            output.textContent = error.message || 'Could not load this contract balance.';
+        }
+    }
+    contractField?.addEventListener('change', loadAvailability);
+    typeField.addEventListener('change', renderAvailability);
+    loadAvailability();
+})();
+</script>
+@endpush
