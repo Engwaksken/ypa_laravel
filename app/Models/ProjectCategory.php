@@ -11,6 +11,9 @@ class ProjectCategory extends Model
 {
     protected $table = 'project_categories';
 
+    /** The legacy production table has created_at but no updated_at column. */
+    public const UPDATED_AT = null;
+
     protected $fillable = [
         'category_name',
         'description',

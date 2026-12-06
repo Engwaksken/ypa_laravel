@@ -5,8 +5,9 @@
 @section('content')
 @php
     $permission = app(\App\Services\PermissionService::class);
-    $canEdit = $permission->can('members_edit');
-    $canDelete = $permission->can('members_delete');
+    $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
+    $canEdit = $permission->can('members_edit') || $isSuperAdmin;
+    $canDelete = $permission->can('members_delete') || $isSuperAdmin;
     $m = $member;
     $statusBadge = match($m->membership_status) {
         'Active' => 'success',
@@ -147,33 +148,49 @@
         </div>
     </div>
 
-    <div class="row g-4">
-        @foreach($sections as $section)
-            <div class="col-lg-6">
-                <div class="dash-panel h-100">
-                    <div class="dash-panel-head">
-                        <span><i class="fas {{ $section['icon'] }}"></i> {{ $section['title'] }}</span>
-                    </div>
-                    <div class="dash-panel-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-sm align-middle mb-0">
-                                <tbody>
-                                    @foreach($section['rows'] as $label => $value)
-                                        <tr>
-                                            <th class="text-muted fw-semibold ps-3" style="width: 40%;">{{ $label }}</th>
-                                            <td class="pe-3">{{ filled($value) ? $value : '-' }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+    <div class="dash-panel member-profile-panel">
+        <div class="dash-panel-head flex-wrap gap-3">
+            <span><i class="fas fa-address-card"></i> Member Profile</span>
+            <span class="text-muted small">Complete membership record</span>
+        </div>
+        <div class="dash-panel-body">
+            <ul class="nav nav-pills member-profile-tabs mb-4" id="memberProfileTabs" role="tablist">
+                @foreach($sections as $index => $section)
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link {{ $index === 0 ? 'active' : '' }}" id="member-tab-{{ $index }}" data-bs-toggle="pill" data-bs-target="#member-pane-{{ $index }}" type="button" role="tab" aria-controls="member-pane-{{ $index }}" aria-selected="{{ $index === 0 ? 'true' : 'false' }}">
+                            <i class="fas {{ $section['icon'] }} me-1" aria-hidden="true"></i>{{ $section['title'] }}
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="tab-content" id="memberProfileTabContent">
+                @foreach($sections as $index => $section)
+                    <section class="tab-pane fade {{ $index === 0 ? 'show active' : '' }}" id="member-pane-{{ $index }}" role="tabpanel" aria-labelledby="member-tab-{{ $index }}" tabindex="0">
+                        <div class="member-profile-section-title"><i class="fas {{ $section['icon'] }}"></i><h2>{{ $section['title'] }}</h2></div>
+                        <div class="row g-3 mt-1">
+                            @foreach($section['rows'] as $label => $value)
+                                <div class="col-md-6 col-xl-4">
+                                    <div class="member-profile-field">
+                                        <div class="member-profile-label">{{ $label }}</div>
+                                        <div class="member-profile-value">{{ filled($value) ? $value : '—' }}</div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
-                    </div>
-                </div>
+                    </section>
+                @endforeach
             </div>
-        @endforeach
+        </div>
     </div>
 
 </div>
+
+@push('styles')
+<style>
+.member-profile-panel .dash-panel-body{padding:1.25rem}.member-profile-tabs{gap:.45rem;border-bottom:1px solid #e5eaf1;padding-bottom:1rem}.member-profile-tabs .nav-link{border-radius:999px;color:#475569;font-weight:600;padding:.6rem .9rem}.member-profile-tabs .nav-link.active{background:var(--ds-brand,#075985);color:#fff}.member-profile-section-title{display:flex;align-items:center;gap:.7rem;color:var(--ds-brand,#075985);border-bottom:1px solid #e8edf3;padding:.5rem 0 1rem}.member-profile-section-title h2{font-size:1.1rem;font-weight:700;margin:0}.member-profile-field{height:100%;min-height:78px;padding:.85rem 1rem;background:#f8fafc;border:1px solid #e8edf3;border-radius:12px}.member-profile-label{font-size:.75rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.035em;margin-bottom:.35rem}.member-profile-value{color:#172033;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:767px){.member-profile-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.8rem}.member-profile-tabs .nav-item{flex:none}.member-profile-tabs .nav-link{white-space:nowrap;font-size:.88rem}}
+</style>
+@endpush
 
 @if($canEdit && isset($memberRecord, $branches, $mobilizers))
     @include('members._modal_form')

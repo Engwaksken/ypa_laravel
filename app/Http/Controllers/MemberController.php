@@ -171,7 +171,7 @@ class MemberController extends Controller
 
         $data = ['member' => $member];
 
-        if ($this->permission->can('members_edit')) {
+        if ($this->permission->can('members_edit') || auth()->user()?->isSuperAdmin()) {
             $data['branches'] = Branch::query()->orderBy('name')->get();
             $data['mobilizers'] = Mobilizer::query()->orderBy('first_name')->get();
             $data['memberRecord'] = $this->formRecord($member);

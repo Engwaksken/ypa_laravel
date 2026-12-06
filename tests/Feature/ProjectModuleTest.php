@@ -66,7 +66,6 @@ class ProjectModuleTest extends TestCase
                 $table->tinyInteger('status')->default(1)->index();
                 $table->unsignedBigInteger('created_by')->nullable()->index();
                 $table->timestamp('created_at')->useCurrent();
-                $table->timestamp('updated_at')->nullable();
             });
         }
 

@@ -27,7 +27,9 @@
                 form.dataset.autoFilterSubmitting = 'true';
                 if (typeof form.requestSubmit === 'function') form.requestSubmit();
                 else form.submit();
-            }, 180);
+            // A short pause per keystroke prevents full-page navigation after
+            // the first character when someone types at a normal pace.
+            }, 550);
         };
 
         form.addEventListener('input', (event) => {
