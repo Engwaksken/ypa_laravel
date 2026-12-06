@@ -51,11 +51,13 @@ class HarvestController extends Controller
         $harvests = $query->paginate($perPage)->withQueryString();
 
         $canManage = app(\App\Services\PermissionService::class)->can('harvest_manage');
+        $paymentMethods = PaymentMethod::query()->whereIn('status', ['active', '1'])
+            ->orderBy('sort_order')->orderBy('method_name')->get();
         $contracts = $canManage
             ? Contract::query()->with(['member', 'group'])->whereNotIn('status', ['DRAFT', 'TERMINATED', 'CANCELLED'])->orderByDesc('id')->limit(200)->get()
             : collect();
 
-        return view('harvests.index', compact('harvests', 'search', 'statusFilter', 'stageFilter', 'perPage', 'totalAmount', 'totalNet', 'canManage', 'contracts'));
+        return view('harvests.index', compact('harvests', 'search', 'statusFilter', 'stageFilter', 'perPage', 'totalAmount', 'totalNet', 'canManage', 'contracts', 'paymentMethods'));
     }
 
     public function create(Request $request): View
@@ -68,6 +70,7 @@ class HarvestController extends Controller
         return view('harvests.create', [
             'contractItem' => $contractItem,
             'contracts' => Contract::query()->with(['member', 'group'])->whereNotIn('status', ['DRAFT', 'TERMINATED', 'CANCELLED'])->orderByDesc('id')->limit(200)->get(),
+            'paymentMethods' => PaymentMethod::query()->whereIn('status', ['active', '1'])->orderBy('sort_order')->orderBy('method_name')->get(),
         ]);
     }
 
@@ -83,7 +86,9 @@ class HarvestController extends Controller
     {
         $harvest->load(['contract.member', 'contract.group', 'contract.project', 'branch', 'itemHarvests.item', 'creator', 'reviewer', 'approver', 'payer']);
 
-        return view('harvests.show', compact('harvest'));
+        $paymentMethods = PaymentMethod::query()->whereIn('status', ['active', '1'])->orderBy('sort_order')->orderBy('method_name')->get();
+
+        return view('harvests.show', compact('harvest', 'paymentMethods'));
     }
 
     public function destroy(Harvest $harvest): RedirectResponse

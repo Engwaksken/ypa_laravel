@@ -48,7 +48,12 @@
     </div>
     <div class="col-md-6">
         <label class="form-label" for="harvestPaymentMethod">Payment Method</label>
-        <input type="text" name="payment_method" id="harvestPaymentMethod" value="{{ old('payment_method') }}" class="form-control" placeholder="Optional">
+        <select name="payment_method" id="harvestPaymentMethod" class="form-select">
+            <option value="">Select payment method</option>
+            @foreach($paymentMethods ?? [] as $method)
+                <option value="{{ $method->method_name }}" @selected(old('payment_method') === $method->method_name)>{{ $method->method_name }}</option>
+            @endforeach
+        </select>
     </div>
     <div class="col-md-6">
         <label class="form-label" for="harvestPaymentReference">Payment Reference</label>

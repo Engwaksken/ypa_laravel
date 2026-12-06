@@ -106,7 +106,12 @@
             @if($canPay)
                 <form method="POST" action="{{ route('harvests.pay', $harvest) }}" class="d-flex gap-2 flex-wrap">
                     @csrf
-                    <input type="text" name="payment_method" class="form-control form-control-sm" placeholder="Payment method" value="{{ $harvest->payment_method ?: 'Cash' }}" required>
+                    <select name="payment_method" class="form-select form-select-sm" required>
+                        <option value="">Select payment method</option>
+                        @foreach($paymentMethods as $method)
+                            <option value="{{ $method->method_name }}" @selected(($harvest->payment_method ?: 'Cash') === $method->method_name)>{{ $method->method_name }}</option>
+                        @endforeach
+                    </select>
                     <input type="text" name="payment_reference" class="form-control form-control-sm" placeholder="Reference">
                     <button class="btn btn-sm btn-dark" type="submit">Pay</button>
                 </form>
