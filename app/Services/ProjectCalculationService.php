@@ -78,12 +78,13 @@ class ProjectCalculationService
 
     public function calculate(Project $project, array $inputs, int $duration, ?Contract $contract = null): ?array
     {
+        $project->loadMissing('category');
         // Retain both the formula definition and fee context for existing contracts.
         $sameProject = $contract && (int) $contract->project_id === (int) $project->id;
         $saved = $sameProject ? $contract->project_calculation : null;
         // A pre-configuration agreement must not silently adopt newly added formulas.
         if ($sameProject && $saved === null) return null;
-        $schema = $saved['schema'] ?? $project->calculation_schema;
+        $schema = $saved['schema'] ?? $project->calculation_schema ?? $project->category?->calculation_schema;
         if (! $schema || (empty($schema['inputs']) && empty($schema['formulas']))) return null;
         $this->validateSchema($schema);
         $context = $saved['context'] ?? [

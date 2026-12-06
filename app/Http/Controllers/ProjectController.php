@@ -76,6 +76,10 @@ class ProjectController extends Controller
 
         $categories = ProjectCategory::query()->active()->orderBy('category_name')->get();
         $statuses = StoreProjectRequest::STATUSES;
+        $canManageFormulas = app(\App\Services\PermissionService::class)->roleAllowed('supper_admin');
+        $formulaDefaults = $categories->mapWithKeys(fn ($category) => [
+            $category->id => $category->calculation_schema ?? app(\App\Services\ProjectFormulaDefaults::class)->forLabels('', $category->category_name),
+        ]);
 
         return view('projects.index', compact(
             'projects',
@@ -84,13 +88,20 @@ class ProjectController extends Controller
             'perPage',
             'stats',
             'categories',
-            'statuses'
+            'statuses',
+            'canManageFormulas',
+            'formulaDefaults'
         ));
     }
 
     public function store(StoreProjectRequest $request): JsonResponse|RedirectResponse
     {
         $data = $request->validated();
+        $canManageFormulas = app(\App\Services\PermissionService::class)->roleAllowed('supper_admin');
+        $category = ProjectCategory::findOrFail($data['project_category_id']);
+        if (! $canManageFormulas || empty($data['calculation_schema'])) {
+            $data['calculation_schema'] = $category->calculation_schema ?? app(\App\Services\ProjectFormulaDefaults::class)->forLabels($data['project_name'], $category->category_name);
+        }
         $data['administrative_fee'] = $data['administrative_fee'] ?? 0;
         $data['created_by'] = auth()->id();
 
@@ -112,6 +123,7 @@ class ProjectController extends Controller
     public function update(UpdateProjectRequest $request, Project $project): JsonResponse|RedirectResponse
     {
         $data = $request->validated();
+        if (! app(\App\Services\PermissionService::class)->roleAllowed('supper_admin')) unset($data['calculation_schema']);
         $data['administrative_fee'] = $data['administrative_fee'] ?? 0;
 
         $project->update($data);

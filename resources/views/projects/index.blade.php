@@ -8,6 +8,7 @@
     $canDelete = $permission->can('projects_delete') || $permission->can('delete_projects');
     $canExport = $permission->can('projects_export') || $permission->can('export_projects');
     $canCategories = $permission->can('project_categories') || $permission->can('manage_project_categories');
+    $canManageFormulas = $canManageFormulas ?? $permission->roleAllowed('supper_admin');
 @endphp
 <div class="dash-wrap">
 
@@ -202,7 +203,11 @@
                             <input type="number" name="administrative_fee" id="administrative_fee" class="form-control" step="0.01" min="0">
                         </div>
                     </div>
-                    @include('projects._calculation-builder')
+                    @if($canManageFormulas)
+                        @include('projects._calculation-builder')
+                    @else
+                        <div class="alert alert-info mt-3 mb-0">Project calculation rules are managed by super admins. A default formula set will be assigned automatically.</div>
+                    @endif
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -258,6 +263,7 @@
 @push('scripts')
 <script src="{{ asset('js/project-calculation-builder.js') }}?v={{ filemtime(public_path('js/project-calculation-builder.js')) }}"></script>
 <script>
+const projectFormulaDefaults = @json($formulaDefaults ?? []);
 function esc(v) {
     const d = document.createElement('div');
     d.appendChild(document.createTextNode(v ?? ''));
@@ -374,11 +380,18 @@ function openCreateModal() {
     document.getElementById('projectModalTitle').innerHTML = '<i class="fas fa-diagram-project" aria-hidden="true"></i> New Project';
     document.getElementById('saveBtn').innerHTML = '<i class="fas fa-floppy-disk" aria-hidden="true"></i> Create Project';
     document.getElementById('projectForm').reset();
-    window.YpaProjectCalculationBuilder?.load(null);
+    const categoryId = document.getElementById('project_category_id')?.value;
+    window.YpaProjectCalculationBuilder?.load(projectFormulaDefaults[categoryId] || null);
     document.getElementById('project_id').value = '';
     document.getElementById('project_code').disabled = false;
     document.getElementById('formAlert').innerHTML = '';
 }
+
+document.getElementById('project_category_id')?.addEventListener('change', function () {
+    if (!document.getElementById('project_id')?.value) {
+        window.YpaProjectCalculationBuilder?.load(projectFormulaDefaults[this.value] || null);
+    }
+});
 
 function editProject(id) {
     const request = ++projectEditRequest;

@@ -13,6 +13,19 @@ use Tests\TestCase;
 
 class ProjectCalculationTest extends TestCase
 {
+    public function test_legacy_project_formula_presets_are_valid_and_preloaded_by_project_type(): void
+    {
+        $presets = new \App\Services\ProjectFormulaDefaults();
+        $calculator = new ProjectCalculationService();
+
+        foreach (['Maize', 'Bee Venom', 'Bee Honey', 'CDC Goats', 'Goats', 'Planned Kids', 'Mighty YPA Goats', 'Other Project'] as $label) {
+            $schema = $presets->forLabels($label);
+            $calculator->validateSchema($schema);
+            self::assertNotEmpty($schema['inputs']);
+            self::assertNotEmpty($schema['formulas']);
+        }
+    }
+
     public static function arithmetic(): array
     {
         return [['2 + 3 * 4', 14], ['(2 + 3) * 4', 20], ['-2 * -3', 6], ['10 / 2 - 3', 2],

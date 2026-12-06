@@ -19,6 +19,7 @@ use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\HarvestController;
 use App\Http\Controllers\HarvestDueController;
+use App\Http\Controllers\HarvestFormulaController;
 use App\Http\Controllers\LowStockController;
 use App\Http\Controllers\MeetingAjaxController;
 use App\Http\Controllers\MeetingController;
@@ -178,6 +179,9 @@ Route::middleware(['auth', 'user.status'])->group(function () {
 
 Route::middleware(['auth', 'user.status'])->group(function () {
     // Harvest Due and Harvest Management.
+    Route::get('/harvest-formulas', [HarvestFormulaController::class, 'index'])->name('harvest-formulas.index');
+    Route::put('/harvest-formulas/categories/{projectCategory}', [HarvestFormulaController::class, 'updateCategory'])->name('harvest-formulas.category')->middleware('throttle:20,1');
+    Route::put('/harvest-formulas/projects/{project}', [HarvestFormulaController::class, 'updateProject'])->name('harvest-formulas.project')->middleware('throttle:20,1');
     Route::get('/harvest-due', [HarvestDueController::class, 'index'])->name('harvest-due.index')->middleware('permission:harvest_due');
     Route::post('/harvest-due/{contractItem}/record', [HarvestDueController::class, 'record'])->name('harvest-due.record')->middleware(['permission:harvest_due_full', 'throttle:30,1']);
     Route::get('/harvests/export', [HarvestController::class, 'export'])->name('harvests.export')->middleware(['permission:harvest_view', 'throttle:10,1']);

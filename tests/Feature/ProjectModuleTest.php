@@ -129,6 +129,17 @@ class ProjectModuleTest extends TestCase
         ]);
     }
 
+    protected function createSuperAdmin(): User
+    {
+        return User::create([
+            'name' => 'Test Super Admin',
+            'email' => 'superadmin_' . uniqid() . '@test.local',
+            'password' => Hash::make('password'),
+            'role' => 'supper_admin',
+            'status' => 'active',
+        ]);
+    }
+
     protected function createMemberUser(): User
     {
         return User::create([
@@ -230,9 +241,9 @@ class ProjectModuleTest extends TestCase
         $this->assertEquals('2000.00', (string) $project->administrative_fee);
     }
 
-    public function test_admin_can_create_and_edit_configurable_project_fields_and_formulas(): void
+    public function test_super_admin_can_create_and_edit_configurable_project_fields_and_formulas(): void
     {
-        $admin = $this->createAdmin(); $category = $this->createCategory();
+        $admin = $this->createSuperAdmin(); $category = $this->createCategory();
         $schema = ['inputs' => [['key' => 'units', 'label' => 'Units', 'type' => 'number', 'required' => true]],
             'formulas' => [['key' => 'cost', 'label' => 'Cost', 'expression' => 'units * 500 + registration_fee', 'target' => 'total_payable']]];
         $data = $this->projectData($category, ['calculation_schema' => json_encode($schema)]);

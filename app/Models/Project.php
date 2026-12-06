@@ -24,6 +24,7 @@ class Project extends Model
         'status',
         'created_by',
         'calculation_schema',
+        'harvest_formula_schema',
     ];
 
     protected $casts = [
@@ -37,6 +38,7 @@ class Project extends Model
         'end_date' => 'date',
         'status' => 'string',
         'calculation_schema' => 'array',
+        'harvest_formula_schema' => 'array',
     ];
 
     public function branch(): BelongsTo

@@ -16,11 +16,15 @@ class ProjectCategory extends Model
         'description',
         'status',
         'created_by',
+        'harvest_formula_schema',
+        'calculation_schema',
     ];
 
     protected $casts = [
         'status' => 'integer',
         'created_by' => 'integer',
+        'harvest_formula_schema' => 'array',
+        'calculation_schema' => 'array',
     ];
 
     public function scopeActive(Builder $query): Builder

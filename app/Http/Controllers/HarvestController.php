@@ -279,8 +279,29 @@ class HarvestController extends Controller
         $amount = round((float) ($data['amount_harvested'] ?? 0), 2);
         $quantity = round((float) ($data['quantity_harvested'] ?? 0), 2);
         $goats = (int) ($data['number_of_goats_harvested'] ?? 0);
-        $fees = 0.0;
-        $netAmount = max(0, round($amount - $fees, 2));
+        $formulaService = app(\App\Services\HarvestFormulaService::class);
+        $formulaResults = [];
+        if ($contract->project) {
+            $formulaSchema = $formulaService->forProject($contract->project->loadMissing('category'));
+            $units = (float) ($item?->quantity ?? $item?->expected_quantity ?? 0);
+            $context = [
+                'purchased' => (float) ($item?->quantity ?? 0), 'offers' => 0,
+                'total_units' => $units, 'purchase_price' => (float) ($item?->unit_price ?? 0),
+                'purchase_discount' => 0, 'bags_per_acre' => (float) ($item?->bags_per_acre ?? 0),
+                'kg_per_bag' => (float) ($item?->kg_per_bag ?? 0), 'cost_per_kg' => (float) ($item?->cost_per_kg ?? 0),
+                'seasonal_amount' => (float) ($item?->seasonal_harvest_amount ?? 0),
+                'monthly_return' => (float) ($item?->monthly_return ?? 0), 'quarterly_payout' => (float) ($item?->quarterly_payout ?? 0),
+                'profit_per_goat' => (float) ($item?->profit_per_goat ?? 0), 'contract_years' => (float) ($contract->duration_years ?? 0),
+                'maturity_amount' => (float) ($item?->amount_at_maturity ?? $item?->projected_harvest_amount ?? 0),
+                'contract_expiration' => (float) ($item?->contract_expiration ?? 0), 'amount_at_maturity' => (float) ($item?->amount_at_maturity ?? 0),
+                'gross_amount' => $amount, 'gross_quantity' => $quantity,
+                'periods_due' => max(1, (int) ($data['periods_due'] ?? 1)), 'maintenance_fee' => (float) ($item?->maintenance_fee ?? 0),
+            ];
+            try { $formulaResults = $formulaService->evaluate($formulaSchema, $context); }
+            catch (\InvalidArgumentException $e) { throw ValidationException::withMessages(['harvest' => 'Harvest formula error: ' . $e->getMessage()]); }
+        }
+        $fees = (float) ($formulaResults['total_fees'] ?? 0);
+        $netAmount = max(0, round((float) ($formulaResults['net_amount'] ?? ($amount - $fees)), 2));
 
         // Server-side cap: a harvest cannot exceed the item's remaining balance
         // minus other in-flight (pending/reviewed/approved, unpaid) harvests.

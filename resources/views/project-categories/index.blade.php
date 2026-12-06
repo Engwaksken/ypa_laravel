@@ -4,6 +4,7 @@
 @php
     $permission = app(\App\Services\PermissionService::class);
     $canExport = $permission->can('project_categories_export');
+    $canManageHarvestFormulas = $permission->roleAllowed('supper_admin');
 @endphp
 <div class="dash-wrap">
 
@@ -14,6 +15,9 @@
             <div class="dash-date">{{ number_format($stats['total']) }} category(ies) used by projects and contracts</div>
         </div>
         <div class="d-flex gap-2">
+            @if($canManageHarvestFormulas)
+                <a href="{{ route('harvest-formulas.index') }}" class="btn btn-outline-primary"><i class="fas fa-calculator"></i> Harvest Formulas</a>
+            @endif
             @if($canExport)
                 <a href="{{ route('project-categories.export', request()->query()) }}" class="btn btn-outline-secondary">
                     <i class="fas fa-file-export" aria-hidden="true"></i> Export CSV

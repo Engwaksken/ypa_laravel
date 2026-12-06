@@ -1,4 +1,5 @@
 @php
+    $errors = $errors ?? new \Illuminate\Support\MessageBag();
     $contract = $contract ?? null;
     $contractFor = old('contract_for', optional($contract)->contract_for ?? 'member');
     $tabs = [
