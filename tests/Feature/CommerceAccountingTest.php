@@ -82,6 +82,9 @@ class CommerceAccountingTest extends TestCase
         $this->assertDatabaseCount('sales', 1); $this->assertDatabaseCount('sale_items', 1); $this->assertDatabaseCount('payment_transactions', 1);
         $this->assertDatabaseHas('sale_items', ['price' => 10.35, 'cost_price' => 5.10, 'total' => 31.05]);
         $this->assertDatabaseHas('payment_transactions', ['payer_type' => 'walkin', 'customer_id' => null, 'status' => 'APPROVED', 'total_amount_paid' => 30.95, 'reference' => Sale::first()->invoice_no]);
+        $this->assertMatchesRegularExpression('/^INV-\d{4}-\d{6,}$/', Sale::first()->invoice_no);
+        $payment = DB::table('payment_transactions')->first();
+        $this->assertMatchesRegularExpression('/^REC-\d{4}-\d{6,}$/', $payment->receipt_number);
         $this->get(route('sales.show', Sale::first()))->assertOk()->assertSee('30.95');
         $this->get(route('sales.index'))->assertOk()->assertSee('Honey');
     }
@@ -111,7 +114,8 @@ class CommerceAccountingTest extends TestCase
         $this->postJson(route('sales.store'), $this->payload())->assertOk();
         $this->get(route('sales.show', Sale::first()))->assertOk()->assertSee('Tax Invoice')
             ->assertSee('VAT registration: TEST-123')->assertSee('Thank you from our team')->assertSee('Keep this invoice.')
-            ->assertSee('size: 58mm 297mm', false)->assertSee('font-size: 12pt', false);
+            ->assertSee('size: 58mm 297mm', false)->assertSee('font-size: 12pt', false)
+            ->assertSee('sales-receipt--58mm', false);
     }
 
     public function test_expired_insufficient_and_unlinked_account_fail_atomically(): void

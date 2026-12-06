@@ -208,9 +208,16 @@ function saveCategory() {
 
     fd.set('_method', isEdit ? 'PUT' : 'POST');
     fetch(url, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
-        .then(r => r.json().then(data => ({ ok: r.ok, data })))
+        .then(async r => {
+            const contentType = r.headers.get('content-type') || '';
+            const data = contentType.includes('application/json') ? await r.json() : { message: await r.text() };
+            return { ok: r.ok, data };
+        })
         .then(({ ok, data }) => {
-            if (!ok || !data.success) throw new Error(data.message || 'Failed to save category.');
+            if (!ok || !data.success) {
+                const validation = data.errors ? Object.values(data.errors).flat().join(' ') : '';
+                throw new Error(validation || data.message || 'Failed to save category.');
+            }
             showCategoryAlert('&#10003; ' + esc(data.message), 'success');
             setTimeout(() => window.location.reload(), 700);
         })

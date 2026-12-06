@@ -195,6 +195,18 @@ class ProjectModuleTest extends TestCase
             ->assertOk();
     }
 
+    public function test_permission_groups_render_collapsed_with_expand_controls(): void
+    {
+        $superAdmin = $this->createSuperAdmin();
+
+        $this->actingAs($superAdmin)->get(route('permissions.index', ['role' => 'admin']))
+            ->assertOk()
+            ->assertSee('Expand all')
+            ->assertSee('Collapse all')
+            ->assertSee('aria-expanded="false"', false)
+            ->assertSee('class="collapse"', false);
+    }
+
     public function test_member_role_gets_403_on_projects_index(): void
     {
         $member = $this->createMemberUser();
@@ -404,6 +416,20 @@ class ProjectModuleTest extends TestCase
         $category->refresh();
         $this->assertEquals('Renamed Category', $category->category_name);
         $this->assertEquals(0, $category->status);
+    }
+
+    public function test_admin_can_update_project_category_without_changing_its_name(): void
+    {
+        $admin = $this->createAdmin();
+        $category = $this->createCategory(['category_name' => 'Stable Category']);
+
+        $this->actingAs($admin)->put(route('project-categories.update', $category), [
+            'category_name' => 'Stable Category',
+            'description' => 'Updated description',
+            'status' => 1,
+        ])->assertRedirect(route('project-categories.index'))->assertSessionHasNoErrors();
+
+        $this->assertSame('Updated description', $category->fresh()->description);
     }
 
     public function test_admin_can_delete_unused_project_category(): void

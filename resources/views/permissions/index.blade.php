@@ -32,14 +32,21 @@
                     @method('PUT')
                     <input type="hidden" name="role" value="{{ $activeRole }}">
 
+                    <div class="d-flex justify-content-end gap-2 mb-3">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="expandPermissionGroups">Expand all</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="collapsePermissionGroups">Collapse all</button>
+                    </div>
                     <div class="row g-3">
                         @foreach($groups as $groupName => $permissions)
                             <div class="col-md-6 col-lg-4">
                                 <div class="card h-100">
                                     <div class="card-header d-flex justify-content-between align-items-center">
-                                        <strong>{{ ucwords(str_replace('_', ' ', $groupName)) }}</strong>
-                                        <span class="badge bg-secondary">{{ count($permissions) }}</span>
+                                        <button class="btn btn-link p-0 text-decoration-none text-body fw-semibold text-start flex-grow-1" type="button" data-bs-toggle="collapse" data-bs-target="#permission-group-{{ $loop->index }}" aria-expanded="false" aria-controls="permission-group-{{ $loop->index }}">
+                                            {{ ucwords(str_replace('_', ' ', $groupName)) }}
+                                        </button>
+                                        <span class="badge bg-secondary ms-2">{{ count($permissions) }}</span>
                                     </div>
+                                    <div class="collapse" id="permission-group-{{ $loop->index }}">
                                     <div class="card-body" style="max-height:260px;overflow-y:auto;">
                                         @foreach($permissions as $permission)
                                             <div class="form-check">
@@ -47,6 +54,7 @@
                                                 <label class="form-check-label small" for="perm-{{ $groupName }}-{{ $loop->index }}">{{ $permission }}</label>
                                             </div>
                                         @endforeach
+                                    </div>
                                     </div>
                                 </div>
                             </div>
@@ -63,3 +71,14 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.getElementById('expandPermissionGroups')?.addEventListener('click', () => {
+    document.querySelectorAll('.permission-group-collapse, [id^="permission-group-"]').forEach(el => bootstrap.Collapse.getOrCreateInstance(el, {toggle: false}).show());
+});
+document.getElementById('collapsePermissionGroups')?.addEventListener('click', () => {
+    document.querySelectorAll('[id^="permission-group-"]').forEach(el => bootstrap.Collapse.getOrCreateInstance(el, {toggle: false}).hide());
+});
+</script>
+@endpush

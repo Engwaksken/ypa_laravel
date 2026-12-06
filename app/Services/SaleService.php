@@ -58,7 +58,9 @@ class SaleService
             $paid = match ($data['payment_status']) { 'paid' => $total, 'oncredit' => 0, default => $canonical['amount_paid'] };
             $this->ensure($paid <= $total, 'amount_paid', 'Payment cannot exceed the sale total.');
             $this->ensure($data['payment_status'] !== 'partially paid' || ($paid > 0 && $paid < $total), 'amount_paid', 'Partial payment must be greater than zero and less than the sale total.');
-            $invoice = 'INV-' . now()->format('Ymd') . '-' . Str::uuid();
+            // Use a transaction-local placeholder; the final number is derived
+            // from the new sale ID before this transaction commits.
+            $invoice = 'TMP-' . Str::uuid();
             $saleValues = [
                 'customer_id' => $customer?->id, 'user_id' => auth()->id(), 'branch_id' => $data['branch_id'],
                 'invoice_no' => $invoice, 'total_amount' => $this->money($total), 'balance_amount' => $this->money($total - $paid),
@@ -69,6 +71,8 @@ class SaleService
                 'sale_date' => today()->toDateString(), 'created_at' => now(),
             ];
             $sale = Sale::create($this->supported('sales', $saleValues, ['customer_id', 'user_id', 'branch_id', 'invoice_no', 'total_amount', 'balance_amount', 'sale_date']));
+            $invoice = 'INV-' . today()->format('Y') . '-' . str_pad((string) $sale->id, 6, '0', STR_PAD_LEFT);
+            $sale->update(['invoice_no' => $invoice]);
             foreach ($items as $item) {
                 $stock = $item['stock'];
                 DB::table('sale_items')->insert($this->supported('sale_items', [
@@ -86,8 +90,8 @@ class SaleService
                 $typeId = $type?->id ?? DB::table('payment_transaction_types')->insertGetId($this->supported('payment_transaction_types', [
                     'type_name' => 'Sales Invoice Payment', 'is_active' => 1, 'created_at' => now(), 'updated_at' => now(),
                 ], ['type_name']));
-                DB::table('payment_transactions')->insert($this->supported('payment_transactions', [
-                    'transaction_number' => 'PAY-' . Str::uuid(), 'receipt_number' => 'REC-' . Str::uuid(),
+                $paymentId = DB::table('payment_transactions')->insertGetId($this->supported('payment_transactions', [
+                    'transaction_number' => 'PAY-' . Str::uuid(), 'receipt_number' => 'TMP-' . Str::uuid(),
                     'account_or_mobile' => $method->method_name, 'payment_type' => 'Sales Invoice Payment',
                     'payer_type' => $customer ? 'customer' : 'walkin', 'customer_id' => $customer?->id,
                     'chart_account_id' => $accountId, 'branch_id' => $data['branch_id'], 'transaction_type_id' => $typeId,
@@ -97,6 +101,8 @@ class SaleService
                     'notes' => 'Sales payment for invoice ' . $invoice, 'status' => 'APPROVED', 'reconciliation_status' => 'UNRECONCILED',
                     'created_by' => auth()->id(), 'approved_by' => auth()->id(), 'approval_date' => now(), 'created_at' => now(), 'updated_at' => now(),
                 ], ['branch_id', 'reference', 'receipt_number', 'payment_method_id', 'amount', 'total_amount_paid', 'status', 'transaction_date']));
+                $receiptNumber = 'REC-' . today()->format('Y') . '-' . str_pad((string) $paymentId, 6, '0', STR_PAD_LEFT);
+                DB::table('payment_transactions')->where('id', $paymentId)->update(['receipt_number' => $receiptNumber]);
             }
             DB::table('pos_sale_requests')->insert([
                 'request_token' => $data['request_token'], 'user_id' => auth()->id(), 'branch_id' => $data['branch_id'],
