@@ -43,6 +43,7 @@
                                     <div class="card-header d-flex justify-content-between align-items-center">
                                         <button class="btn btn-link p-0 text-decoration-none text-body fw-semibold text-start flex-grow-1" type="button" data-bs-toggle="collapse" data-bs-target="#permission-group-{{ $loop->index }}" aria-expanded="false" aria-controls="permission-group-{{ $loop->index }}">
                                             {{ ucwords(str_replace('_', ' ', $groupName)) }}
+                                            <i class="fas fa-chevron-down permission-toggle-icon ms-2" aria-hidden="true"></i>
                                         </button>
                                         <span class="badge bg-secondary ms-2">{{ count($permissions) }}</span>
                                     </div>
@@ -71,6 +72,13 @@
 
 </div>
 @endsection
+
+@push('styles')
+<style>
+.permission-toggle-icon{font-size:.75rem;transition:transform .2s ease;color:#64748b}
+[data-bs-toggle="collapse"][aria-expanded="true"] .permission-toggle-icon{transform:rotate(180deg);color:var(--bs-primary)}
+</style>
+@endpush
 
 @push('scripts')
 <script>
