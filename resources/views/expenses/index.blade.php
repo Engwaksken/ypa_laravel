@@ -177,7 +177,7 @@
                             <tr>
                                 <td>
                                     <strong>{{ $row['record_date'] ? \Carbon\Carbon::parse($row['record_date'])->format('M d, Y') : '-' }}</strong>
-                                    <div class="text-muted small">{{ $row['branch_name'] ?: '—' }}</div>
+                                    <div class="text-muted small">{{ $row['branch_name'] ?: 'N/A' }}</div>
                                 </td>
                                 <td>
                                     <span class="badge text-bg-{{ $isManual ? 'primary' : 'info' }}">
@@ -185,7 +185,7 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <div class="fw-bold">{{ $row['title'] ?: '—' }}</div>
+                                    <div class="fw-bold">{{ $row['title'] ?: 'N/A' }}</div>
                                     @if($row['description'])
                                         <div class="text-muted small">{{ $row['description'] }}</div>
                                     @endif
@@ -193,9 +193,9 @@
                                         <div class="text-muted small">Ref: {{ $row['payment_reference'] }}</div>
                                     @endif
                                 </td>
-                                <td>{{ $row['category'] ?: '—' }}</td>
+                                <td>{{ $row['category'] ?: 'N/A' }}</td>
                                 <td>{{ $ownerText }}</td>
-                                <td>{{ $row['payment_method'] ?: '—' }}</td>
+                                <td>{{ $row['payment_method'] ?: 'N/A' }}</td>
                                 <td class="text-end fw-bold">{{ $money($row['gross_amount']) }}</td>
                                 <td class="text-end">
                                     {{ $money($row['total_fees']) }}

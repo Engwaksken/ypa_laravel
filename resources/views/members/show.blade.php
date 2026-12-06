@@ -172,7 +172,7 @@
                                 <div class="col-md-6 col-xl-4">
                                     <div class="member-profile-field">
                                         <div class="member-profile-label">{{ $label }}</div>
-                                        <div class="member-profile-value">{{ filled($value) ? $value : '—' }}</div>
+                                        <div class="member-profile-value">{{ filled($value) ? $value : 'N/A' }}</div>
                                     </div>
                                 </div>
                             @endforeach

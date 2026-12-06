@@ -120,7 +120,7 @@
                                 <td><span class="badge text-bg-light">{{ $project->category->category_name ?? 'N/A' }}</span></td>
                                 <td>
                                     <span class="text-muted small">
-                                        {{ $project->start_date?->format('M d, Y') ?? '—' }}
+                                        {{ $project->start_date?->format('M d, Y') ?? 'N/A' }}
                                         <i class="fas fa-arrow-right mx-1 {{ app()->getLocale() === 'en' ? 'small' : '' }}"></i>
                                         {{ $project->end_date?->format('M d, Y') ?? 'Ongoing' }}
                                     </span>
@@ -284,9 +284,9 @@ function moneyUGX(v) {
 }
 
 function safeDate(v, fallback) {
-    if (!v) return fallback || '—';
+    if (!v) return fallback || 'N/A';
     const d = new Date(v);
-    return isNaN(d.getTime()) ? (fallback || '—') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return isNaN(d.getTime()) ? (fallback || 'N/A') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function statusBadge(s) {
@@ -364,16 +364,16 @@ function viewProject(id) {
                 + '<div class="pj-view-row"><span class="pj-view-row__label">Start</span><span class="pj-view-row__val">' + safeDate(p.start_date) + '</span></div>'
                 + '<div class="pj-view-row"><span class="pj-view-row__label">End</span><span class="pj-view-row__val">' + (p.end_date ? safeDate(p.end_date) : '<em class="text-muted">Ongoing</em>') + '</span></div>'
                 + '<div class="pj-view-row"><span class="pj-view-row__label">Members</span><span class="pj-view-row__val"><span class="badge text-bg-primary">' + Number(p.member_count || 0).toLocaleString() + '</span></span></div>'
-                + '<div class="pj-view-row"><span class="pj-view-row__label">Branch</span><span class="pj-view-row__val">' + esc(p.branch_name || '—') + '</span></div>'
+                + '<div class="pj-view-row"><span class="pj-view-row__label">Branch</span><span class="pj-view-row__val">' + esc(p.branch_name || 'N/A') + '</span></div>'
                 + '<div class="pj-view-row"><span class="pj-view-row__label">Created</span><span class="pj-view-row__val">' + safeDate(p.created_at) + '</span></div>'
                 + '<div class="pj-view-row"><span class="pj-view-row__label">Updated</span><span class="pj-view-row__val">' + safeDate(p.updated_at) + '</span></div>'
                 + '</div>'
                 + '<div class="pj-view-section" style="grid-column:1/-1;"><h6>Description</h6>'
-                + '<p style="font-size:.9rem;line-height:1.65;">' + esc(p.description || '—') + '</p>'
+                + '<p style="font-size:.9rem;line-height:1.65;">' + esc(p.description || 'N/A') + '</p>'
                 + '</div>'
                 + '<div class="pj-view-section" style="grid-column:1/-1;"><h6>Fields and Calculations</h6>'
                 + (p.calculation_schema?.inputs || []).map(field => '<p>' + esc(field.label) + ' (<code>' + esc(field.key) + '</code>, ' + esc(field.type) + ')</p>').join('')
-                + (p.calculation_schema?.formulas || []).map(formula => '<p>' + esc(formula.label) + ': <code>' + esc(formula.expression) + '</code>' + (formula.target ? ' → ' + esc(formula.target) : '') + '</p>').join('')
+                + (p.calculation_schema?.formulas || []).map(formula => '<p>' + esc(formula.label) + ': <code>' + esc(formula.expression) + '</code>' + (formula.target ? ' <i class="fas fa-arrow-right" aria-hidden="true"></i> ' + esc(formula.target) : '') + '</p>').join('')
                 + (!p.calculation_schema || (!p.calculation_schema.inputs.length && !p.calculation_schema.formulas.length) ? '<p>Manual amounts; no formulas configured.</p>' : '')
                 + '</div></div>';
         })

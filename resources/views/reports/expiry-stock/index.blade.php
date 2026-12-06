@@ -60,7 +60,7 @@
                         <option value="">All Statuses</option>
                         <option value="Expired" @selected($selectedStatus === 'Expired')>Expired</option>
                         <option value="Critical" @selected($selectedStatus === 'Critical')>Critical (≤7 days)</option>
-                        <option value="Warning" @selected($selectedStatus === 'Warning')>Warning (8–{{ $days }} days)</option>
+                        <option value="Warning" @selected($selectedStatus === 'Warning')>Warning (8 to {{ $days }} days)</option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -81,7 +81,7 @@
             <div class="dash-card-value text-warning">{{ number_format($data['counts']['critical']) }}</div>
         </div>
         <div class="dash-card border-info">
-            <div class="dash-card-top"><span class="dash-card-title">Warning (8–{{ $days }} days)</span><span class="dash-card-icon"><i class="fas fa-bell"></i></span></div>
+            <div class="dash-card-top"><span class="dash-card-title">Warning (8 to {{ $days }} days)</span><span class="dash-card-icon"><i class="fas fa-bell"></i></span></div>
             <div class="dash-card-value text-info">{{ number_format($data['counts']['warning']) }}</div>
         </div>
         <div class="dash-card border-primary">

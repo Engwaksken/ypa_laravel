@@ -31,7 +31,7 @@
         <section class="sales-receipt-details" aria-label="Invoice details">
             <div><span>Customer</span><strong>{{ $sale->customer_name ?: 'Walk-in customer' }}</strong>@if($sale->customer_phone)<small>{{ $sale->customer_phone }}</small>@endif</div>
             <div><span>Payment status</span><strong><span class="badge bg-{{ $statusStyle }}">{{ ucfirst($sale->payment_status) }}</span></strong></div>
-            <div><span>Branch</span><strong>{{ $branch->name ?? '—' }}</strong></div>
+            <div><span>Branch</span><strong>{{ $branch->name ?? 'N/A' }}</strong></div>
         </section>
 
         <div class="table-responsive sales-receipt-table-wrap">
@@ -46,7 +46,7 @@
             <div class="sales-receipt-thanks document-wording">{{ app(\App\Services\AppearanceService::class)->get('invoice_footer') }}</div>
             <dl class="sales-receipt-totals">
                 <dt>Subtotal</dt><dd>{{ $money($sale->total_amount + $sale->discount) }}</dd>
-                <dt>Discount</dt><dd>− {{ $money($sale->discount) }}</dd>
+                <dt>Discount</dt><dd>- {{ $money($sale->discount) }}</dd>
                 <dt>VAT included (18%)</dt><dd>{{ $money(round((float) $sale->total_amount * 18 / 118, 2)) }}</dd>
                 <dt class="grand-total">Total due</dt><dd class="grand-total">{{ $money($sale->total_amount) }}</dd>
                 <dt>Amount paid</dt><dd>{{ $money($sale->partial_amount) }}</dd>

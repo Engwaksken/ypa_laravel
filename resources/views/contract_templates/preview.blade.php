@@ -36,7 +36,7 @@
             <div class="contract-preview-brand">
                 <img src="{{ asset($previewLogo) }}" alt="{{ config('app.name') }} logo" onerror="this.style.display='none'">
                 <div><strong>{{ config('app.name') }}</strong><span>{{ $contract?->project?->project_name ?? $template->template_name }}</span></div>
-                @if($contract)<div class="contract-preview-meta"><span>Contract</span><strong>{{ $contract->contract_number }}</strong><span>Prepared for</span><strong>{{ $previewParty ?: '—' }}</strong></div>@endif
+                @if($contract)<div class="contract-preview-meta"><span>Contract</span><strong>{{ $contract->contract_number }}</strong><span>Prepared for</span><strong>{{ $previewParty ?: 'N/A' }}</strong></div>@endif
             </div>
             @if($contract)
                 @if($contract->member?->member_photo && strtolower((string) $contract->contract_for) !== 'group')

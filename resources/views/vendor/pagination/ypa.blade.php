@@ -1,10 +1,10 @@
-{{-- YPA table pagination footer: "Showing X–Y of Z" summary + compact page links.
+{{-- YPA table pagination footer: "Showing X to Y of Z" summary + compact page links.
      Registered as the default paginator view in AppServiceProvider, so every
      $paginator->links() call renders this. --}}
 @if ($paginator->total() > 0)
     <nav class="ypa-pagination" aria-label="Pagination">
         <div class="ypa-pagination-summary">
-            Showing <strong>{{ number_format($paginator->firstItem()) }}</strong>&ndash;<strong>{{ number_format($paginator->lastItem()) }}</strong>
+            Showing <strong>{{ number_format($paginator->firstItem()) }}</strong> to <strong>{{ number_format($paginator->lastItem()) }}</strong>
             of <strong>{{ number_format($paginator->total()) }}</strong>
         </div>
 

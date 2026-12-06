@@ -94,13 +94,13 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td><strong>{{ $category->category_name }}</strong></td>
-                                <td class="text-muted small">{{ \Illuminate\Support\Str::limit($category->description ?? '—', 60) }}</td>
+                                <td class="text-muted small">{{ \Illuminate\Support\Str::limit($category->description ?? 'N/A', 60) }}</td>
                                 <td><span class="badge text-bg-primary">{{ number_format($category->projects_count) }}</span></td>
                                 <td>
                                     <span class="badge text-bg-{{ $category->status ? 'success' : 'secondary' }}">{{ $category->status ? 'Active' : 'Inactive' }}</span>
                                 </td>
-                                <td class="text-muted small">{{ $category->created_at?->format('M d, Y') ?? '—' }}</td>
-                                <td class="text-muted small">{{ $category->updated_at?->format('M d, Y') ?? '—' }}</td>
+                                <td class="text-muted small">{{ $category->created_at?->format('M d, Y') ?? 'N/A' }}</td>
+                                <td class="text-muted small">{{ $category->updated_at?->format('M d, Y') ?? 'N/A' }}</td>
                                 <td class="text-end">
                                     <button type="button" class="btn btn-sm btn-outline-secondary" title="Edit" aria-label="Edit category {{ $category->category_name }}" onclick='editCategory({{ $category->id }})'><i class="fas fa-pen" aria-hidden="true"></i></button>
                                     <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" aria-label="Delete category {{ $category->category_name }}" data-id="{{ $category->id }}" data-name="{{ $category->category_name }}" onclick="deleteCategory(this.dataset.id, this.dataset.name, this)"><i class="fas fa-trash" aria-hidden="true"></i></button>

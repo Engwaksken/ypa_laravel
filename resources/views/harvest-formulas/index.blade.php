@@ -3,7 +3,7 @@
 @section('content')
 <div class="container py-4">
     <h1 class="h3 mb-2">Harvest Formula Management</h1>
-    <p class="text-muted">Edit each calculation in the fields below. Formulas use arithmetic (+ − * /), parentheses, and min, max, round. Available values: <code>purchased, offers, total_units, purchase_price, purchase_discount, bags_per_acre, kg_per_bag, cost_per_kg, seasonal_amount, monthly_return, quarterly_payout, profit_per_goat, contract_years, maturity_amount, contract_expiration, amount_at_maturity, gross_amount, gross_quantity, periods_due, maintenance_fee</code>.</p>
+    <p class="text-muted">Edit each calculation in the fields below. Formulas use arithmetic (+ - * /), parentheses, and min, max, round. Available values: <code>purchased, offers, total_units, purchase_price, purchase_discount, bags_per_acre, kg_per_bag, cost_per_kg, seasonal_amount, monthly_return, quarterly_payout, profit_per_goat, contract_years, maturity_amount, contract_expiration, amount_at_maturity, gross_amount, gross_quantity, periods_due, maintenance_fee</code>.</p>
     @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
     <ul class="nav nav-tabs mt-4 mb-3" id="harvestFormulaTabs" role="tablist">
@@ -32,7 +32,7 @@
             @forelse($projects as $project)
                 @php($schema = $project->harvest_formula_schema ?? $project->category?->harvest_formula_schema ?? $defaults->defaults($project->category?->category_name ?? ''))
                 <form method="POST" action="{{ route('harvest-formulas.project', $project) }}" class="card card-body mb-3">@csrf @method('PUT')
-                    <label class="form-label fw-bold">{{ $project->project_name }} <span class="text-muted">— {{ $project->category?->category_name ?? 'No category' }}</span></label>
+                    <label class="form-label fw-bold">{{ $project->project_name }} <span class="text-muted">| {{ $project->category?->category_name ?? 'No category' }}</span></label>
                     @foreach($defaults::TARGETS as $target)
                         @php($formula = collect($schema['formulas'] ?? [])->firstWhere('target', $target))
                         <div class="row g-2 mb-2 align-items-center"><div class="col-md-3"><label class="form-label mb-0">{{ str($target)->replace('_', ' ')->title() }}</label><input type="hidden" name="formulas[{{ $target }}][target]" value="{{ $target }}"></div><div class="col-md-9"><input class="form-control font-monospace" name="formulas[{{ $target }}][expression]" value="{{ $formula['expression'] ?? '' }}" required></div></div>

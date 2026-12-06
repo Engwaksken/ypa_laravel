@@ -56,7 +56,7 @@
         });
         schema.formulas.forEach(definition => {
             const line = document.createElement('p'); line.className = 'small mb-1';
-            line.textContent = definition.label + ' = ' + definition.expression + (definition.target ? ' → ' + definition.target : ''); formulaContainer.append(line);
+            line.textContent = definition.label + ' = ' + definition.expression + (definition.target ? ' to ' + definition.target : ''); formulaContainer.append(line);
         });
     }
     project.addEventListener('change', () => render());

@@ -10,7 +10,7 @@
     · Starts {{ $contract->start_date?->format('d M Y') ?? '-' }}
     · Ends {{ $contract->end_date?->format('d M Y') ?? '-' }}
 </div>
-<p class="muted">Contract summary — no matching agreement template is configured. This summary does not replace the legal agreement terms.</p>
+<p class="muted">Contract summary: no matching agreement template is configured. This summary does not replace the legal agreement terms.</p>
 <section class="section">
     <h3>{{ $isGroup ? 'Group Details' : 'Member Details' }}</h3>
     <table class="details">

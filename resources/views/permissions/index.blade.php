@@ -8,7 +8,7 @@
     <div class="dash-head">
         <div>
             <h1 class="dash-name">Permissions</h1>
-            <div class="dash-date">Role permission matrix{{ $customized ? ' — customized for this role' : ' — built-in defaults' }}</div>
+            <div class="dash-date">Role permission matrix{{ $customized ? ': customized for this role' : ': built-in defaults' }}</div>
         </div>
     </div>
 
