@@ -7,6 +7,7 @@
     $canCreate = auth()->user()?->hasPermission('stock_create') ?? false;
     $canEdit = auth()->user()?->hasPermission('stock_edit') ?? false;
     $canDelete = auth()->user()?->hasPermission('stock_delete') ?? false;
+    $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
 @endphp
 
 <div class="dash-wrap">
@@ -193,13 +194,13 @@
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" for="stockBranch">Branch</label>
-                            <select name="branch_id" id="stockBranch" class="form-select" required>
-                                <option value="">-- Select --</option>
+                            <label class="form-label" for="stockBranch">Branch(es)</label>
+                            <select name="branch_ids[]" id="stockBranch" class="form-select" multiple required>
                                 @foreach($branches as $branch)
                                     <option value="{{ $branch->id }}">{{ $branch->name }}</option>
                                 @endforeach
                             </select>
+                            <small class="text-muted" id="stockBranchHelp">Select one or more branches to add this product's stock to.</small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="stockSupplier">Supplier</label>
@@ -223,7 +224,7 @@
                             <input type="number" name="cost_price" id="stockCost" class="form-control" step="0.01" min="0">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="stockSelling">Selling Price</label>
+                            <label class="form-label" for="stockSelling">Selling Price (VAT inclusive, 18%)</label>
                             <input type="number" name="selling_price" id="stockSelling" class="form-control" step="0.01" min="0">
                         </div>
                         <div class="col-md-4">
@@ -249,6 +250,11 @@
         document.getElementById('stockMethod').value = 'POST';
         document.getElementById('stockModalTitle').textContent = 'Add Stock';
         form.reset();
+        var branch = document.getElementById('stockBranch');
+        branch.name = 'branch_ids[]';
+        branch.multiple = true;
+        branch.required = true;
+        document.getElementById('stockBranchHelp').textContent = 'Select one or more branches to add this product\'s stock to.';
         if (window.bootstrap && bootstrap.Modal) {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('stockModal')).show();
         }
@@ -260,7 +266,12 @@
         document.getElementById('stockMethod').value = 'PUT';
         document.getElementById('stockModalTitle').textContent = 'Edit Stock';
         document.getElementById('stockProduct').value = btn.dataset.product || '';
-        document.getElementById('stockBranch').value = btn.dataset.branch || '';
+        var branch = document.getElementById('stockBranch');
+        branch.name = 'branch_id';
+        branch.multiple = false;
+        branch.required = true;
+        branch.value = btn.dataset.branch || '';
+        document.getElementById('stockBranchHelp').textContent = 'Editing one branch stock record.';
         document.getElementById('stockSupplier').value = btn.dataset.supplier || '';
         document.getElementById('stockQuantity').value = btn.dataset.quantity || '0';
         document.getElementById('stockUnit').value = btn.dataset.unit || '';

@@ -92,35 +92,37 @@ class StockController extends Controller
     public function store(StockRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        app(BranchAccess::class)->authorize($data['branch_id']);
+        $branchIds = array_values(array_unique(array_map('intval', $data['branch_ids'] ?? [$data['branch_id']])));
+        unset($data['branch_ids'], $data['branch_id']);
+        foreach ($branchIds as $branchId) app(BranchAccess::class)->authorize($branchId);
         if (!empty($data['supplier_id'])) {
             app(BranchAccess::class)->authorize(Supplier::findOrFail($data['supplier_id'])->branch_id);
         }
 
-        DB::transaction(function () use ($data, $request) {
-            // Serialize additions for the same branch, including the first row.
-            Branch::query()->whereKey($data['branch_id'])->lockForUpdate()->firstOrFail();
-            $existing = Stock::query()
-                ->where('product_id', $data['product_id'])
-                ->where('branch_id', $data['branch_id'])
-                ->orderBy('id')->lockForUpdate()->first();
-
-            if ($existing) {
-                $existing->quantity += (int) $data['quantity'];
-                $existing->total_stock += (int) $data['quantity'];
-                $existing->fill($request->safe()->except(['quantity']));
-                $existing->save();
-
-                return;
+        DB::transaction(function () use ($data, $branchIds) {
+            // Lock in a stable order and apply the same stock entry to each
+            // selected branch, serializing concurrent additions per branch.
+            Branch::query()->whereIn('id', $branchIds)->orderBy('id')->lockForUpdate()->get();
+            foreach ($branchIds as $branchId) {
+                $existing = Stock::query()->where('product_id', $data['product_id'])
+                    ->where('branch_id', $branchId)->orderBy('id')->lockForUpdate()->first();
+                if ($existing) {
+                    $existing->quantity += (int) $data['quantity'];
+                    $existing->total_stock += (int) $data['quantity'];
+                    $existing->fill($data);
+                    $existing->save();
+                    continue;
+                }
+                $row = $data;
+                $row['branch_id'] = $branchId;
+                $row['total_stock'] = (int) $data['quantity'];
+                Stock::create($row);
             }
-
-            $data['total_stock'] = (int) $data['quantity'];
-            Stock::create($data);
         }, 3);
 
         return redirect()
             ->route('stock.index')
-            ->with('success', 'Stock added successfully!');
+            ->with('success', 'Stock added to ' . count($branchIds) . ' branch(es) successfully!');
     }
 
     public function update(StockRequest $request, Stock $stock): RedirectResponse

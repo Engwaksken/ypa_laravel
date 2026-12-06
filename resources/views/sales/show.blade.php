@@ -47,6 +47,7 @@
             <dl class="sales-receipt-totals">
                 <dt>Subtotal</dt><dd>{{ $money($sale->total_amount + $sale->discount) }}</dd>
                 <dt>Discount</dt><dd>− {{ $money($sale->discount) }}</dd>
+                <dt>VAT included (18%)</dt><dd>{{ $money(round((float) $sale->total_amount * 18 / 118, 2)) }}</dd>
                 <dt class="grand-total">Total due</dt><dd class="grand-total">{{ $money($sale->total_amount) }}</dd>
                 <dt>Amount paid</dt><dd>{{ $money($sale->partial_amount) }}</dd>
                 <dt>Balance</dt><dd>{{ $money($sale->balance_amount) }}</dd>
