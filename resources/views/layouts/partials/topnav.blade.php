@@ -8,9 +8,13 @@
             try {
                 $showBell = Route::has('notifications.index') && app(\App\Services\PermissionService::class)->can('notifications');
                 $unreadCount = $showBell ? \App\Models\Notification::forUser(auth()->id())->unread()->count() : 0;
+                $isMemberAccount = auth()->user()?->normalizedRole() === 'member';
+                $canViewOwnUserRecord = app(\App\Services\PermissionService::class)->can('manage_users');
             } catch (\Throwable) {
                 $showBell = false;
                 $unreadCount = 0;
+                $isMemberAccount = false;
+                $canViewOwnUserRecord = false;
             }
         @endphp
         @if($showBell)
@@ -20,8 +24,10 @@
             </a>
         @endif
         <span class="user-name">Hello, {{ auth()->user()->name ?? 'User' }}</span>
-        @if(Route::has('member.profile'))
+        @if($isMemberAccount && Route::has('member.profile'))
             <a href="{{ route('member.profile') }}" class="logout-link"><i class="fa fa-user"></i> Profile</a>
+        @elseif($canViewOwnUserRecord && Route::has('users.show'))
+            <a href="{{ route('users.show', auth()->user()) }}" class="logout-link"><i class="fa fa-user"></i> Profile</a>
         @endif
         <form method="POST" action="{{ route('logout') }}" class="inline-form">
             @csrf
