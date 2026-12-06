@@ -67,6 +67,7 @@
 })();
 </script>
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('js/auto-filters.js') }}?v={{ filemtime(public_path('js/auto-filters.js')) }}"></script>
 @include('layouts.partials.modal-focus')
 @include('layouts.partials.form-tabs')
 @stack('scripts')
