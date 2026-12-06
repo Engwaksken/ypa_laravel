@@ -117,7 +117,7 @@ class ContractPdfDocumentTest extends TestCase
         $this->assertStringContainsString('Custom witness: Jane Farmer', $document['signatureHtml']);
     }
 
-    public function test_stale_contract_photos_fall_back_to_member_and_legacy_kin_images_in_print_and_pdf(): void
+    public function test_stale_contract_photos_fall_back_and_print_route_returns_the_contract_pdf(): void
     {
         $contract = $this->contract();
         $contract->farmer_photo = 'uploads/missing-photo.jpg';
@@ -132,8 +132,8 @@ class ContractPdfDocumentTest extends TestCase
         $service->shouldReceive('resolveTemplate')->andReturn(null);
         $this->app->instance(ContractService::class, $service);
         $response = (new ContractPdfController)->print(Request::create('/contracts/6/print'), $contract);
-        $this->assertStringStartsWith('data:image/png;base64,', $response->getData()['partyPhoto']);
-        $this->assertStringStartsWith('data:image/png;base64,', $response->getData()['kinPhoto']);
+        $this->assertStringContainsString('application/pdf', $response->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
     public function test_document_sections_match_reference_order_and_preserve_recorded_discrepant_amounts(): void

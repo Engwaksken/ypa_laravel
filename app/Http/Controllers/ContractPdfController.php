@@ -11,7 +11,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Http\Response;
-use Illuminate\View\View;
 
 class ContractPdfController extends Controller
 {
@@ -61,28 +60,12 @@ class ContractPdfController extends Controller
         return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
     }
 
-    public function print(Request $request, Contract $contract): View
+    public function print(Request $request, Contract $contract): Response
     {
-        $contract->loadMissing(['member.nextOfKin', 'member.bankDetail', 'group', 'project', 'branch', 'paymentMethod', 'items.project']);
-        $data = $request->validate(['template_id' => ['nullable', 'integer', 'min:1']]);
-        $template = $this->contractService->resolveTemplate($contract, isset($data['template_id']) ? (int) $data['template_id'] : null);
-        $html = $template ? $this->contractService->renderTemplate($contract, $template) : '';
-        $sections = app(ContractPdfDocumentService::class)->sections($html);
-        foreach ($sections as $key => $value) $sections[$key] = app(PdfAssetService::class)->browserImages($value);
-        $group = strtolower((string) $contract->contract_for) === 'group';
-        $nextOfKin = $contract->member?->nextOfKin?->first();
-
-        return view('contracts.print', app(\App\Services\ContractPhotoService::class)->resolve($contract, true) + [
-            'contract' => $contract,
-            'template' => $template,
-            'coverHtml' => $sections['coverHtml'],
-            'bodyHtml' => $sections['bodyHtml'],
-            'signatureHtml' => $sections['signatureHtml'],
-            'logoUrl' => app(\App\Services\BrandingService::class)->logoUrl(),
-            'partyName' => $group ? $contract->group?->group_name : $contract->member?->full_name,
-            'nextOfKin' => $nextOfKin,
-            'group' => $group,
-        ]);
+        // Print the exact PDF document used by the contract preview. Avoid
+        // rebuilding it as HTML with a second set of styles that can change
+        // pagination, typography, template layout, or configured paper size.
+        return $this->show($request, $contract);
     }
 
 }
