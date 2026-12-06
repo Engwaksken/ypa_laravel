@@ -37,6 +37,12 @@
         </div>
     </div>
 
+    <ul class="nav nav-tabs project-page-tabs mb-3" id="projectPageTabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link" id="project-overview-tab" data-bs-toggle="tab" data-bs-target="#project-overview" type="button" role="tab" aria-controls="project-overview" aria-selected="false"><i class="fas fa-chart-pie me-1"></i> Overview</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link active" id="project-list-tab" data-bs-toggle="tab" data-bs-target="#project-list" type="button" role="tab" aria-controls="project-list" aria-selected="true"><i class="fas fa-list me-1"></i> Project list <span class="badge text-bg-secondary ms-1">{{ $projects->total() }}</span></button></li>
+    </ul>
+    <div class="tab-content" id="projectPageTabContent">
+    <section class="tab-pane fade" id="project-overview" role="tabpanel" aria-labelledby="project-overview-tab" tabindex="0">
     <div class="dash-grid mb-4">
         <div class="dash-card"><div class="dash-card-top"><span class="dash-card-title">Total Projects</span><span class="dash-card-icon"><i class="fas fa-diagram-project"></i></span></div><div class="dash-card-value">{{ number_format($stats['total']) }}</div></div>
         <div class="dash-card"><div class="dash-card-top"><span class="dash-card-title">Active</span><span class="dash-card-icon"><i class="fas fa-play-circle"></i></span></div><div class="dash-card-value">{{ number_format($stats['active']) }}</div></div>
@@ -45,7 +51,8 @@
         <div class="dash-card"><div class="dash-card-top"><span class="dash-card-title">Reg. Fees</span><span class="dash-card-icon"><i class="fas fa-money-bill"></i></span></div><div class="dash-card-value">UGX {{ number_format($stats['total_registration_fee']) }}</div></div>
         <div class="dash-card"><div class="dash-card-top"><span class="dash-card-title">Admin Fees</span><span class="dash-card-icon"><i class="fas fa-coins"></i></span></div><div class="dash-card-value">UGX {{ number_format($stats['total_admin_fee']) }}</div></div>
     </div>
-
+    </section>
+    <section class="tab-pane fade show active" id="project-list" role="tabpanel" aria-labelledby="project-list-tab" tabindex="0">
     <div class="dash-panel mb-4">
         <div class="dash-panel-head"><span><i class="fas fa-filter"></i> Filter Projects</span></div>
         <div class="dash-panel-body">
@@ -140,6 +147,8 @@
             </div>
         </div>
         <div class="dash-panel-body">{{ $projects->links() }}</div>
+    </div>
+    </section>
     </div>
 
 </div>

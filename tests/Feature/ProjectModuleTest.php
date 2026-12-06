@@ -431,6 +431,21 @@ class ProjectModuleTest extends TestCase
         $this->assertSame('Updated description', $category->fresh()->description);
     }
 
+    public function test_project_category_can_be_activated_and_remains_active_after_update(): void
+    {
+        $admin = $this->createAdmin();
+        $category = $this->createCategory(['status' => 0]);
+
+        $this->actingAs($admin)->put(route('project-categories.update', $category), [
+            'category_name' => $category->category_name,
+            'description' => $category->description,
+            'status' => '1',
+        ])->assertRedirect(route('project-categories.index'))->assertSessionHasNoErrors();
+
+        $this->assertSame(1, (int) $category->fresh()->status);
+        $this->assertDatabaseHas('project_categories', ['id' => $category->id, 'status' => 1]);
+    }
+
     public function test_admin_can_delete_unused_project_category(): void
     {
         $admin = $this->createAdmin();

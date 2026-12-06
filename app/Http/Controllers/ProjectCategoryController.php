@@ -90,7 +90,11 @@ class ProjectCategoryController extends Controller
 
     public function update(ProjectCategoryRequest $request, ProjectCategory $projectCategory): JsonResponse|RedirectResponse
     {
-        $projectCategory->update($request->validated());
+        $data = $request->validated();
+        // FormData submits select values as strings. Normalize the status to
+        // the legacy numeric 0/1 representation before persisting it.
+        $data['status'] = (int) $data['status'];
+        $projectCategory->update($data);
 
         if ($request->expectsJson()) {
             return response()->json([
